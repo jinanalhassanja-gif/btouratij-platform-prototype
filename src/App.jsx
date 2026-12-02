@@ -859,7 +859,7 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
       )}
       {mode === 'otp' && acc && (
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (otp.join('').length === 6) onDone(acc); }}>
-          <p className="text-[15px] text-ink">{acc.name} — أرسلنا رمزًا من 6 أرقام إلى الهاتف المسجّل لدى البلدية والمنتهي بـ <span dir="ltr">{acc.phone}</span>.</p>
+          <p className="text-[15px] text-ink">{acc.name}! أرسلنا رمزًا من 6 أرقام إلى الهاتف المسجّل لدى البلدية والمنتهي بـ <span dir="ltr">{acc.phone}</span>.</p>
           <div className="flex justify-center gap-2" dir="ltr">
             {otp.map((d, i) => (
               <input key={i} ref={(el) => (refs.current[i] = el)} value={d} inputMode="numeric" aria-label={`الرقم ${i + 1}`} onChange={(e) => setDigit(i, e.target.value)}
