@@ -944,16 +944,44 @@ function Assistant({ open, setOpen, user, requests, toast }) {
   );
 }
 
+/* ---------- session storage (this browser only) ---------- */
+const SESSION_HOURS = 24;
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const loadAccounts = () => {
+  const pw = store.get('btj.passwords') || {};
+  return TAXPAYERS.map((a) => (a.no in pw ? { ...a, password: pw[a.no] } : a));
+};
+const loadSession = (accounts) => {
+  const s = store.get('btj.session');
+  if (!s || !s.no || Date.now() > s.exp) { store.del('btj.session'); return null; }
+  return accounts.find((a) => a.no === s.no && a.password !== null) || null;
+};
+const loadData = (acc) => store.get(`btj.data.${acc.no}`) || { requests: acc.requests, complaints: acc.complaints };
+
 /* ---------- app ---------- */
 export default function App() {
+  const [accounts, setAccounts] = useState(loadAccounts);
+  const [user, setUser] = useState(() => loadSession(accounts));
   const [route, setRoute] = useState(() => (location.hash === '#account' ? 'account' : 'home'));
-  const [user, setUser] = useState(null);
   const [login, setLogin] = useState(false);
   const [chat, setChat] = useState(false);
   const [toasts, setToasts] = useState([]);
-  const [accounts, setAccounts] = useState(TAXPAYERS);
-  const [requests, setRequests] = useState([]);
-  const [complaints, setComplaints] = useState([]);
+  const [requests, setRequests] = useState(() => (user ? loadData(user).requests : []));
+  const [complaints, setComplaints] = useState(() => (user ? loadData(user).complaints : []));
+
+  // keep the session alive across refreshes; extend it while the citizen uses the page
+  useEffect(() => { if (user) store.set('btj.session', { no: user.no, exp: Date.now() + SESSION_HOURS * 36e5 }); }, [user, route, requests, complaints]);
+  // remember this taxpayer's own requests and complaints in this browser
+  useEffect(() => { if (user) store.set(`btj.data.${user.no}`, { requests, complaints }); }, [user, requests, complaints]);
+  // remember changed or newly activated passwords
+  useEffect(() => {
+    const changed = Object.fromEntries(accounts.filter((a) => a.password !== TAXPAYERS.find((t) => t.no === a.no)?.password).map((a) => [a.no, a.password]));
+    store.set('btj.passwords', changed);
+  }, [accounts]);
   const [newReq, setNewReq] = useState(null);
   const [tab, setTab] = useState('reqs');
   const [lawQ, setLawQ] = useState(undefined);
@@ -989,7 +1017,7 @@ export default function App() {
     <div className="min-h-screen bg-paper font-sans text-ink">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">تخطَّ إلى المحتوى</a>
       <div className="bg-goldbg px-4 py-1.5 text-center text-[13px] font-semibold text-goldink">نموذج أوّلي للعرض فقط، جميع البيانات تجريبية ولا يُحفظ أي طلب أو شكوى</div>
-      <Header route={route} go={go} user={user} onLogin={() => setLogin(true)} onLogout={() => { setUser(null); go('home'); toast('تم تسجيل الخروج'); }} scrollTo={scrollTo} />
+      <Header route={route} go={go} user={user} onLogin={() => setLogin(true)} onLogout={() => { store.del('btj.session'); setUser(null); setRequests([]); setComplaints([]); go('home'); toast('تم تسجيل الخروج'); }} scrollTo={scrollTo} />
       <div id="main">
         {route === 'home' || !user ? (
           <>
@@ -1009,7 +1037,8 @@ export default function App() {
       </div>
       <Assistant open={chat} setOpen={setChat} user={user} requests={requests} toast={toast} />
       {login && <Login accounts={accounts} setAccounts={setAccounts} onClose={() => { setLogin(false); after.current = null; }} onDone={(acc) => {
-        setUser(acc); setRequests(acc.requests); setComplaints(acc.complaints); setTab(acc.requests.some((r) => r.status === 'missing') ? 'reqs' : 'props');
+        const data = loadData(acc);
+        setUser(acc); setRequests(data.requests); setComplaints(data.complaints); setTab(data.requests.some((r) => r.status === 'missing') ? 'reqs' : 'props');
         setLogin(false); toast(`أهلًا ${acc.name}، تم التحقق بخطوتين`);
         if (after.current) { const f = after.current; after.current = null; setTimeout(f, 0); } else go('account');
       }} />}
