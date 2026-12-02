@@ -779,8 +779,8 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
     if (d && i < 5) refs.current[i + 1]?.focus();
   };
   const noField = (
-    <label className="grid gap-1 text-[14px] text-mute">رقم المكلّف لدى البلدية
-      <input value={no} onChange={(e) => setNo(e.target.value)} required inputMode="numeric" autoComplete="username" dir="ltr" placeholder="مثال: 10293" className={`${field} text-start tracking-wider`} />
+    <label className="grid gap-1 text-[14px] text-mute">اسم المستخدم (رقم المكلّف لدى البلدية)
+      <input value={no} onChange={(e) => setNo(e.target.value)} required inputMode="numeric" autoComplete="username" dir="ltr" placeholder="اسم المستخدم" className={`${field} text-start tracking-wider`} />
     </label>
   );
   const title = { login: 'دخول المواطن المكلّف', activate: 'تفعيل الحساب لأول مرة', otp: 'رمز التحقق' }[mode];
