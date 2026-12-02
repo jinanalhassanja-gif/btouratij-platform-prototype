@@ -357,7 +357,7 @@ function Directory({ toast }) {
       </div>
       {ref && (
         <Modal title={`إحالة إلى ${ref.name}`} onClose={() => setRef(null)}>
-          <form onSubmit={(e) => { e.preventDefault(); setRef(null); toast('تم إرسال طلب الإحالة — سيتواصل معك منسّق الخدمات الاجتماعية في البلدية'); }} className="grid gap-3">
+          <form onSubmit={(e) => { e.preventDefault(); setRef(null); toast('تم إرسال طلب الإحالة، سيتواصل معك منسّق الخدمات الاجتماعية في البلدية'); }} className="grid gap-3">
             <label className="grid gap-1 text-[14px] text-mute">الخدمة المطلوبة
               <select className="min-h-11 rounded-xl border border-line bg-card px-3 text-[16px] text-ink">{ref.services.map((s) => <option key={s}>{s}</option>)}</select>
             </label>
@@ -380,7 +380,7 @@ function Footer({ onHome }) {
     <footer className="bg-deep text-white/80">
       <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
         <div className="flex items-start gap-3"><button onClick={onHome} aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" className="shrink-0 cursor-pointer rounded-xl transition hover:opacity-90"><Emblem className="size-20" /></button><div><div className="font-display font-bold text-white">بلدية بتوراتيج</div><div className="text-[14px]">قضاء الكورة، محافظة الشمال، لبنان</div></div></div>
-        <div className="text-[14px]"><div className="font-semibold text-white">دوام القلم</div>الإثنين–الجمعة · المنصة والمساعد الذكي متاحان 24/7</div>
+        <div className="text-[14px]"><div className="font-semibold text-white">دوام القلم</div>الإثنين إلى الجمعة · المنصة والمساعد الذكي متاحان 24/7</div>
         <div className="text-[14px]"><div className="font-semibold text-white">حماية البيانات</div>تُعالج بياناتك وفق القانون 81/2018 ولا تُستخدم إلا لغرض المعاملة.</div>
       </div>
       <div className="border-t border-white/10 py-3 text-center text-[13px] text-white/60">نموذج أوّلي تفاعلي · جميع بيانات المواطنين والمبالغ تجريبية</div>
@@ -437,7 +437,7 @@ function RequestCard({ r, onUpload, onResubmit }) {
       <div className="mt-5"><Stepper status={r.status} /></div>
       {r.status === 'missing' && (
         <div className="mt-5 rounded-xl border border-red/40 bg-redbg p-4">
-          <div className="flex items-center gap-2 font-bold text-red"><LuTriangleAlert className="size-5" /> نواقص مطلوبة ({pending} من {r.missing.length}) — المهلة متوقفة حتى الاستكمال</div>
+          <div className="flex items-center gap-2 font-bold text-red"><LuTriangleAlert className="size-5" /> نواقص مطلوبة ({pending} من {r.missing.length})، المهلة متوقفة حتى الاستكمال</div>
           <ul className="mt-3 grid gap-3">
             {r.missing.map((m) => (
               <li key={m.id} className="grid gap-2 rounded-lg bg-card p-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center">
@@ -452,7 +452,7 @@ function RequestCard({ r, onUpload, onResubmit }) {
       <details className="mt-4 text-[14px]">
         <summary className="cursor-pointer font-semibold text-olive">سجلّ المراحل ({r.history.length})</summary>
         <ol className="mt-2 grid gap-2 border-s-2 border-line ps-4">{[...r.history].reverse().map((h, i) => (
-          <li key={i}><span dir="ltr" className="whitespace-nowrap text-mute">{h.at}</span> — <span className="text-ink">{h.text}</span></li>
+          <li key={i}><span dir="ltr" className="whitespace-nowrap text-mute">{h.at}</span>، <span className="text-ink">{h.text}</span></li>
         ))}</ol>
       </details>
     </Card>
@@ -480,7 +480,7 @@ function NewRequest({ initial, props, onClose, onSubmit, toast }) {
         </label>
         <label className="grid gap-1 text-[14px] text-mute">العقار المعني
           <select value={plot} onChange={(e) => setPlot(+e.target.value)} className="min-h-11 rounded-xl border border-line bg-card px-3 text-[16px] text-ink">
-            {props.map((x) => <option key={x.id} value={x.plot}>العقار {x.plot} – القسم {x.section}</option>)}
+            {props.map((x) => <option key={x.id} value={x.plot}>العقار {x.plot}، القسم {x.section}</option>)}
           </select>
         </label>
       </div>
@@ -526,13 +526,13 @@ function Ledger({ toast, onRequest, props }) {
                     <td className="p-3 text-ink">{a.year}</td><td className="p-3 text-ink">{a.fee}</td>
                     <td className="whitespace-nowrap p-3 text-end font-semibold text-ink">{lbp(a.amount)}</td>
                     <td className="p-3">{a.status === 'paid' ? <Badge tone="leaf">مدفوع {dmy(a.paid)}</Badge> : <Badge tone="red">مستحق</Badge>}</td>
-                    <td className="p-3 text-mute" dir="ltr">{a.receipt || '—'}</td>
+                    <td className="p-3 text-mute" dir="ltr">{a.receipt || 'لا يوجد'}</td>
                   </tr>
                 ))}</tbody>
               </table>
             </div>
             <div className="flex flex-wrap gap-2 border-t border-line p-4">
-              {due > 0 && <Btn onClick={() => toast(`رمز الدفع في صندوق البلدية: PAY-${p.plot}-2026 — الدفع الإلكتروني في مرحلة لاحقة`)}><LuReceipt className="size-4" /> احصل على رمز الدفع</Btn>}
+              {due > 0 && <Btn onClick={() => toast(`رمز الدفع في صندوق البلدية: PAY-${p.plot}-2026، الدفع الإلكتروني في مرحلة لاحقة`)}><LuReceipt className="size-4" /> احصل على رمز الدفع</Btn>}
               <Btn kind="ghost" disabled={due > 0} onClick={() => onRequest('clr')} title={due ? 'سدّد المستحق أولًا' : ''}><LuFileCheck className="size-4" /> اطلب براءة ذمة</Btn>
               {due > 0 && <span className="self-center text-[13px] text-mute">براءة الذمة متاحة بعد تسديد المستحق</span>}
             </div>
@@ -554,7 +554,7 @@ function Certificates({ toast, certs }) {
             <td className="p-4 font-semibold text-ink">{c.type}</td><td className="p-4 text-ink">{c.plot}</td>
             <td className="p-4 text-mute" dir="ltr">{c.serial}</td><td className="whitespace-nowrap p-4 text-ink">{dmy(c.date)}</td>
             <td className="p-4"><button onClick={() => copy(c.code)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 font-mono text-[14px] text-olive hover:bg-sage" dir="ltr"><LuCopy className="size-4" />{c.code}</button></td>
-            <td className="p-4"><Btn kind="ghost" onClick={() => toast('التنزيل غير متاح في النموذج — في المنصة يُنزَّل PDF موقّع مع رمز QR')}><LuDownload className="size-4" /> PDF</Btn></td>
+            <td className="p-4"><Btn kind="ghost" onClick={() => toast('التنزيل غير متاح في النموذج، في المنصة يُنزَّل PDF موقّع مع رمز QR')}><LuDownload className="size-4" /> PDF</Btn></td>
           </tr>
         ))}</tbody>
       </table>
@@ -565,7 +565,7 @@ function Certificates({ toast, certs }) {
 function MiniMap({ pin, setPin }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-line">
-      <svg viewBox="0 0 400 180" className="block w-full cursor-crosshair bg-sage" role="img" aria-label="خريطة البلدة — انقر لتحديد الموقع"
+      <svg viewBox="0 0 400 180" className="block w-full cursor-crosshair bg-sage" role="img" aria-label="خريطة البلدة، انقر لتحديد الموقع"
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setPin({ x: ((e.clientX - r.left) / r.width) * 400, y: ((e.clientY - r.top) / r.height) * 180 }); }}>
         <path d="M0 120 C100 100 180 130 260 96 S360 70 400 80" stroke="var(--card)" strokeWidth="14" fill="none" />
         <path d="M150 0 C160 60 190 110 170 180" stroke="var(--card)" strokeWidth="10" fill="none" />
@@ -631,7 +631,7 @@ function Complaints({ list, onAdd, toast }) {
             {c.updates.map((u, i) => (
               <div key={i} className="mt-3 rounded-xl bg-sage p-3 text-[14px]"><span className="font-semibold text-ink">{u.by}</span> <span className="text-mute">· {dmy(u.at)}</span><div className="mt-1 text-ink">{u.text}</div></div>
             ))}
-            {c.status === 'resolved' && <Btn kind="ghost" className="mt-3" onClick={() => toast('شكرًا — أُغلقت الشكوى بعد تأكيدك')}><LuCheck className="size-4" /> أؤكد المعالجة</Btn>}
+            {c.status === 'resolved' && <Btn kind="ghost" className="mt-3" onClick={() => toast('شكرًا، أُغلقت الشكوى بعد تأكيدك')}><LuCheck className="size-4" /> أؤكد المعالجة</Btn>}
           </Card>
         ))}
       </div>
@@ -652,20 +652,20 @@ function Dashboard({ user, requests, setRequests, complaints, setComplaints, toa
   };
   const resubmit = (ref) => {
     setRequests((rs) => rs.map((r) => r.ref !== ref ? r : { ...r, status: 'review', history: [...r.history, { at: now(), text: 'استُكملت النواقص وأُعيد الطلب للدراسة' }] }));
-    toast('أُعيد الطلب إلى المراجع — استؤنفت المهلة القانونية');
+    toast('أُعيد الطلب إلى المراجع، استؤنفت المهلة القانونية');
   };
   const submitNew = (p, plot) => {
     const ref = `BT-2026-${String(440 + Math.floor(Math.random() * 500)).padStart(6, '0')}`;
     const d = new Date(); const due = new Date(d.getTime() + p.days * 864e5);
     const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-    setRequests((rs) => [{ ref, proc: p.name, plot, submitted: iso(d), due: iso(due), status: 'submitted', missing: [], history: [{ at: now(), text: officeOpen() ? 'تم تقديم الطلب إلكترونيًا' : 'تم تقديم الطلب إلكترونيًا (خارج الدوام — يُدرس أول يوم عمل)' }] }, ...rs]);
-    setNewReq(null); setTab('reqs'); toast(`تم استلام طلبك برقم ${ref} — أُرسل الرقم برسالة نصية`);
+    setRequests((rs) => [{ ref, proc: p.name, plot, submitted: iso(d), due: iso(due), status: 'submitted', missing: [], history: [{ at: now(), text: officeOpen() ? 'تم تقديم الطلب إلكترونيًا' : 'تم تقديم الطلب إلكترونيًا (خارج الدوام، يُدرس أول يوم عمل)' }] }, ...rs]);
+    setNewReq(null); setTab('reqs'); toast(`تم استلام طلبك برقم ${ref}، أُرسل الرقم برسالة نصية`);
   };
   const addComplaint = (c) => {
     const ref = `CMP-2026-${String(90 + Math.floor(Math.random() * 400)).padStart(4, '0')}`;
     const d = new Date(); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     setComplaints((cs) => [{ ref, ...c, status: 'new', at: iso, updates: [] }, ...cs]);
-    toast(`سُجّلت الشكوى ${ref} — الفرز خلال يوم عمل واحد`);
+    toast(`سُجّلت الشكوى ${ref}، الفرز خلال يوم عمل واحد`);
   };
 
   const tabs = [['props', 'العقارات والرسوم', LuLandmark], ['reqs', 'طلباتي', LuFileText], ['certs', 'الإفادات السابقة', LuFileCheck], ['cmps', 'الشكاوى', LuMegaphone]];
@@ -854,7 +854,7 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
           </label>
           <Err>{err}</Err>
           <Btn type="submit"><LuShieldCheck className="size-4" /> فعّل الحساب</Btn>
-          <button type="button" onClick={() => { setErr(''); setMode('login'); }} className="min-h-10 text-[14px] text-olive">لديّ حساب مفعّل — تسجيل الدخول</button>
+          <button type="button" onClick={() => { setErr(''); setMode('login'); }} className="min-h-10 text-[14px] text-olive">لديّ حساب مفعّل، تسجيل الدخول</button>
         </form>
       )}
       {mode === 'otp' && acc && (
@@ -887,9 +887,9 @@ function Assistant({ open, setOpen, user, requests, toast }) {
   const answer = (text) => {
     const n = norm(text);
     if (/طلبي|طلباتي|معاملتي|حاله/.test(n)) {
-      if (!user) return { text: 'سجّل الدخول أولًا لأطلعك على حالة طلباتك — لا أصل إلى أي بيانات شخصية دون تسجيل دخولك.', src: [] };
+      if (!user) return { text: 'سجّل الدخول أولًا لأطلعك على حالة طلباتك، لا أصل إلى أي بيانات شخصية دون تسجيل دخولك.', src: [] };
       const lbl = Object.fromEntries(STAGES.map((s) => [s.key, s.label]));
-      return { text: requests.map((r) => `• ${r.proc} (${r.ref}): ${lbl[r.status]}${r.status === 'missing' ? ` — ينقصه ${r.missing.filter((m) => !m.done).length} مستند` : ''}`).join('\n'), src: ['حسابك: طلباتي'] };
+      return { text: requests.map((r) => `• ${r.proc} (${r.ref}): ${lbl[r.status]}${r.status === 'missing' ? `، ينقصه ${r.missing.filter((m) => !m.done).length} مستند` : ''}`).join('\n'), src: ['حسابك: طلباتي'] };
     }
     let best = null; let score = 0;
     for (const k of KBN) { const s = k.nkeys.filter((x) => n.includes(x)).length; if (s > score) { score = s; best = k; } }
@@ -924,7 +924,7 @@ function Assistant({ open, setOpen, user, requests, toast }) {
                 <div className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${m.who === 'me' ? 'rounded-ee-md bg-olive text-onolive' : 'rounded-es-md bg-sage text-ink'}`}>
                   {m.text}
                   {m.src?.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{m.src.map((s) => <span key={s} className="rounded-md bg-card px-2 py-0.5 text-[12.5px] text-olive">المصدر: {s}</span>)}</div>}
-                  {m.ticket && <button onClick={() => toast('فُتحت تذكرة — سيردّ موظف البلدية في أول يوم عمل')} className="mt-2 block min-h-10 rounded-lg bg-olive px-3 text-[14px] font-semibold text-onolive">افتح تذكرة لموظف</button>}
+                  {m.ticket && <button onClick={() => toast('فُتحت تذكرة، سيردّ موظف البلدية في أول يوم عمل')} className="mt-2 block min-h-10 rounded-lg bg-olive px-3 text-[14px] font-semibold text-onolive">افتح تذكرة لموظف</button>}
                 </div>
               </div>
             ))}
@@ -988,7 +988,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-paper font-sans text-ink">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3">تخطَّ إلى المحتوى</a>
-      <div className="bg-goldbg px-4 py-1.5 text-center text-[13px] font-semibold text-goldink">نموذج أوّلي للعرض فقط — جميع البيانات تجريبية ولا يُحفظ أي طلب أو شكوى</div>
+      <div className="bg-goldbg px-4 py-1.5 text-center text-[13px] font-semibold text-goldink">نموذج أوّلي للعرض فقط، جميع البيانات تجريبية ولا يُحفظ أي طلب أو شكوى</div>
       <Header route={route} go={go} user={user} onLogin={() => setLogin(true)} onLogout={() => { setUser(null); go('home'); toast('تم تسجيل الخروج'); }} scrollTo={scrollTo} />
       <div id="main">
         {route === 'home' || !user ? (
@@ -1010,7 +1010,7 @@ export default function App() {
       <Assistant open={chat} setOpen={setChat} user={user} requests={requests} toast={toast} />
       {login && <Login accounts={accounts} setAccounts={setAccounts} onClose={() => { setLogin(false); after.current = null; }} onDone={(acc) => {
         setUser(acc); setRequests(acc.requests); setComplaints(acc.complaints); setTab(acc.requests.some((r) => r.status === 'missing') ? 'reqs' : 'props');
-        setLogin(false); toast(`أهلًا ${acc.name} — تم التحقق بخطوتين`);
+        setLogin(false); toast(`أهلًا ${acc.name}، تم التحقق بخطوتين`);
         if (after.current) { const f = after.current; after.current = null; setTimeout(f, 0); } else go('account');
       }} />}
       <div className="pointer-events-none fixed inset-x-0 top-28 z-[60] grid justify-center gap-2 px-4" aria-live="polite">

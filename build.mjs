@@ -34,7 +34,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بلدية بتوراتيج – المنصة الرقمية</title>
+<title>بلدية بتوراتيج، المنصة الرقمية</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,${(await fs.readFile('src/logo.png')).toString('base64')}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
