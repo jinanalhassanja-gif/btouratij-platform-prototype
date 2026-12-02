@@ -9,8 +9,18 @@ Interactive Arabic-first (RTL) prototype for the Municipality of Btouratij (بل
 ## What it shows
 
 - **Landing page:** search, procedures guide (required documents, fees, legal timelines, steps), laws and Official Gazette archive with filters, local institutions directory with referral requests.
-- **Citizen taxpayer dashboard:** login with password + 6-digit OTP (any digits work in the demo), property and tax ledger by plot number, live request tracker with missing-documents alerts and PDF upload, certificates archive, complaints with photos and map pin.
+- **Citizen taxpayer dashboard:** login with the municipal taxpayer number (رقم المكلّف) + password + 6-digit OTP, first-time activation with a municipality-issued code; each taxpayer number sees only its own property and tax ledger by plot number, live request tracker with missing-documents alerts and PDF upload, certificates archive, complaints with photos and map pin.
 - **24/7 AI assistant widget:** source-cited answers from a small local knowledge base; status of the signed-in citizen's requests.
+
+## Demo accounts
+
+| Taxpayer no. (رقم المكلّف) | Name | Password |
+| --- | --- | --- |
+| 10293 | سامر الأحمد | `Btj@10293` |
+| 10457 | ريم خضر | `Btj@10457` |
+| 10881 | محمود العلي | not activated — activate with code `M8D-5146` |
+
+Any 6 digits work as the OTP. Five wrong passwords lock the account in the demo.
 
 ## Stack
 

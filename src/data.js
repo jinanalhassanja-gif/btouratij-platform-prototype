@@ -59,9 +59,9 @@ export const INSTITUTIONS = [
   { id: 6, cat: 'جمعيات أهلية', name: 'نادي الشباب الرياضي', addr: 'الملعب البلدي', phone: '06-000-606', hours: 'يوميًا 16:00–21:00', services: ['أنشطة رياضية', 'تطوّع بيئي'] },
 ];
 
-export const CITIZEN = { name: 'سامر الأحمد', file: 'BT-C-0193', phone: '•••• 4417', mfa: 'رمز SMS' };
+const CITIZEN = { name: 'سامر الأحمد', phone: '4417', mfa: 'رمز SMS' };
 
-export const PROPERTIES = [
+const PROPERTIES = [
   {
     id: 1, plot: 1247, section: 3, type: 'سكني', area: 180, shares: 2400, via: 'شراء',
     assess: [
@@ -88,7 +88,7 @@ export const STAGES = [
   { key: 'ready', label: 'جاهز للاستلام' },
 ];
 
-export const REQUESTS = [
+const REQUESTS = [
   {
     ref: 'BT-2026-000418', proc: 'رخصة بناء أو ترميم', plot: 1247, submitted: '2026-11-21', due: '2026-12-21', status: 'missing',
     missing: [
@@ -118,7 +118,7 @@ export const REQUESTS = [
   },
 ];
 
-export const CERTIFICATES = [
+const CERTIFICATES = [
   { id: 1, type: 'براءة ذمة بلدية', plot: 862, serial: 'BT-CRT-2026-0291', date: '2026-10-13', code: '7KQ2-M9XA' },
   { id: 2, type: 'إفادة سكن', plot: 1247, serial: 'BT-CRT-2026-0114', date: '2026-04-19', code: 'P3VD-81RT' },
   { id: 3, type: 'إفادة عن واقع عقار مبني', plot: 1247, serial: 'BT-CRT-2025-0688', date: '2025-09-02', code: 'Z5HN-2LQE' },
@@ -127,7 +127,7 @@ export const CERTIFICATES = [
 
 export const COMPLAINT_CATS = ['طرقات وحفر', 'إنارة عامة', 'نفايات', 'مياه وصرف صحي', 'ضجيج', 'مخالفة بناء', 'أخرى'];
 
-export const COMPLAINTS = [
+const COMPLAINTS = [
   {
     ref: 'CMP-2026-0088', cat: 'إنارة عامة', text: 'عمودا إنارة معطّلان على طريق كرم الزيتون منذ أسبوع.', place: 'طريق كرم الزيتون', status: 'in_progress', at: '2026-11-27',
     updates: [{ at: '2026-11-28', by: 'قسم الأشغال', text: 'تم الكشف، وطلبنا لمبات بديلة. موعد التصليح المتوقع خلال 5 أيام عمل.' }],
@@ -135,6 +135,66 @@ export const COMPLAINTS = [
   {
     ref: 'CMP-2026-0061', cat: 'طرقات وحفر', text: 'حفرة كبيرة أمام المدرسة الرسمية.', place: 'حي المدرسة', status: 'resolved', at: '2026-10-03',
     updates: [{ at: '2026-10-06', by: 'قسم الأشغال', text: 'تم ردم الحفرة وتزفيتها. يرجى التأكيد.' }],
+  },
+];
+
+// Taxpayer accounts (رقم المكلّف). Each number sees only its own records.
+// password: null → account not yet activated; the citizen activates it once with
+// the activation code the municipality prints on the tax notice / hands over at the counter.
+export const TAXPAYERS = [
+  {
+    no: '10293', ...CITIZEN, password: 'Btj@10293', code: 'A7K-2291',
+    props: PROPERTIES, requests: REQUESTS, certs: CERTIFICATES, complaints: COMPLAINTS,
+  },
+  {
+    no: '10457', name: 'ريم خضر', phone: '0912', mfa: 'تطبيق مصادقة', password: 'Btj@10457', code: 'R4M-7730',
+    props: [
+      {
+        id: 3, plot: 2051, section: 2, type: 'سكني', area: 145, shares: 1200, via: 'إرث',
+        assess: [
+          { year: 2026, fee: 'رسم القيمة التأجيرية', amount: 1600000, status: 'paid', receipt: 'R-26-0233', paid: '2026-03-25' },
+          { year: 2026, fee: 'رسم المجارير والأرصفة', amount: 450000, status: 'paid', receipt: 'R-26-0234', paid: '2026-03-25' },
+          { year: 2025, fee: 'رسم القيمة التأجيرية', amount: 1400000, status: 'paid', receipt: 'R-25-0611', paid: '2025-04-10' },
+        ],
+      },
+    ],
+    requests: [
+      {
+        ref: 'BT-2026-000426', proc: 'إشغال رصيف أو ملك عام مؤقت', plot: 2051, submitted: '2026-11-25', due: '2026-12-02', status: 'approved', missing: [],
+        history: [
+          { at: '2026-11-25 09:15', text: 'تم تقديم الطلب إلكترونيًا' },
+          { at: '2026-11-27 11:40', text: 'كشف الشرطة البلدية على الموقع' },
+          { at: '2026-12-01 12:05', text: 'وافق رئيس البلدية — بانتظار تسديد الرسم لإصدار الإذن' },
+        ],
+      },
+    ],
+    certs: [
+      { id: 11, type: 'براءة ذمة بلدية', plot: 2051, serial: 'BT-CRT-2026-0187', date: '2026-03-26', code: 'H2PL-4KZE' },
+      { id: 12, type: 'إفادة سكن', plot: 2051, serial: 'BT-CRT-2025-0533', date: '2025-08-11', code: 'N9TQ-3XWD' },
+    ],
+    complaints: [],
+  },
+  {
+    no: '10881', name: 'محمود العلي', phone: '6620', mfa: 'رمز SMS', password: null, code: 'M8D-5146',
+    props: [
+      {
+        id: 4, plot: 1530, section: 3, type: 'تجاري (محل)', area: 60, shares: 2400, via: 'شراء',
+        assess: [
+          { year: 2026, fee: 'رسم القيمة التأجيرية', amount: 2400000, status: 'due' },
+          { year: 2025, fee: 'رسم القيمة التأجيرية', amount: 2100000, status: 'due' },
+          { year: 2025, fee: 'رسم اللوحات الإعلانية', amount: 300000, status: 'due' },
+          { year: 2024, fee: 'رسم القيمة التأجيرية', amount: 1900000, status: 'paid', receipt: 'R-24-0975', paid: '2024-09-03' },
+        ],
+      },
+    ],
+    requests: [],
+    certs: [{ id: 21, type: 'إفادة عن واقع عقار مبني', plot: 1530, serial: 'BT-CRT-2024-0412', date: '2024-05-20', code: 'Q6FR-8JVA' }],
+    complaints: [
+      {
+        ref: 'CMP-2026-0079', cat: 'نفايات', text: 'حاوية النفايات أمام المحل لا تُفرَّغ بانتظام.', place: 'الشارع العام', status: 'new', at: '2026-11-18',
+        updates: [],
+      },
+    ],
   },
 ];
 

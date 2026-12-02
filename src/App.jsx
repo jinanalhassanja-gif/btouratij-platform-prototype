@@ -6,8 +6,7 @@ import {
   LuFileCheck, LuLock, LuTriangleAlert, LuWallet, LuFiles,
 } from 'react-icons/lu';
 import {
-  LAWS, PROCEDURES, PROCEDURE_CATS, INSTITUTIONS, INST_CATS, CITIZEN, PROPERTIES, STAGES,
-  REQUESTS, CERTIFICATES, COMPLAINTS, COMPLAINT_CATS, KB,
+  LAWS, PROCEDURES, PROCEDURE_CATS, INSTITUTIONS, INST_CATS, STAGES, COMPLAINT_CATS, KB, TAXPAYERS,
 } from './data.js';
 
 /* ---------- helpers ---------- */
@@ -467,9 +466,9 @@ function RequestCard({ r, onUpload, onResubmit }) {
   );
 }
 
-function NewRequest({ initial, onClose, onSubmit, toast }) {
+function NewRequest({ initial, props, onClose, onSubmit, toast }) {
   const [pid, setPid] = useState(initial || 'res');
-  const [plot, setPlot] = useState(PROPERTIES[0].plot);
+  const [plot, setPlot] = useState(props[0]?.plot);
   const [files, setFiles] = useState({});
   const p = PROCEDURES.find((x) => x.id === pid);
   const ready = p.docs.every((d) => files[d]);
@@ -488,7 +487,7 @@ function NewRequest({ initial, onClose, onSubmit, toast }) {
         </label>
         <label className="grid gap-1 text-[14px] text-mute">العقار المعني
           <select value={plot} onChange={(e) => setPlot(+e.target.value)} className="min-h-11 rounded-xl border border-line bg-card px-3 text-[16px] text-ink">
-            {PROPERTIES.map((x) => <option key={x.id} value={x.plot}>العقار {x.plot} – القسم {x.section}</option>)}
+            {props.map((x) => <option key={x.id} value={x.plot}>العقار {x.plot} – القسم {x.section}</option>)}
           </select>
         </label>
       </div>
@@ -505,10 +504,13 @@ function NewRequest({ initial, onClose, onSubmit, toast }) {
   );
 }
 
-function Ledger({ toast, onRequest }) {
+const Empty = ({ text }) => <div className="rounded-2xl border border-dashed border-line p-10 text-center text-mute">{text}</div>;
+
+function Ledger({ toast, onRequest, props }) {
+  if (!props.length) return <Empty text="لا عقارات مسجّلة على رقم المكلّف هذا." />;
   return (
     <div className="grid gap-4">
-      {PROPERTIES.map((p) => {
+      {props.map((p) => {
         const due = p.assess.filter((a) => a.status === 'due').reduce((s, a) => s + a.amount, 0);
         return (
           <Card key={p.id} className="overflow-hidden">
@@ -548,13 +550,13 @@ function Ledger({ toast, onRequest }) {
   );
 }
 
-function Certificates({ toast }) {
+function Certificates({ toast, certs }) {
   const copy = async (c) => { try { await navigator.clipboard.writeText(c); toast('تم نسخ رمز التحقق'); } catch { toast(`رمز التحقق: ${c}`); } };
   return (
     <Card className="overflow-x-auto">
       <table className="w-full min-w-[640px] text-[15px]">
         <thead><tr className="text-[13px] text-mute"><th className="p-4 text-start font-semibold">الإفادة</th><th className="p-4 text-start font-semibold">العقار</th><th className="p-4 text-start font-semibold">الرقم التسلسلي</th><th className="p-4 text-start font-semibold">تاريخ الإصدار</th><th className="p-4 text-start font-semibold">رمز التحقق</th><th className="p-4" /></tr></thead>
-        <tbody>{CERTIFICATES.map((c) => (
+        <tbody>{certs.map((c) => (
           <tr key={c.id} className="border-t border-line">
             <td className="p-4 font-semibold text-ink">{c.type}</td><td className="p-4 text-ink">{c.plot}</td>
             <td className="p-4 text-mute" dir="ltr">{c.serial}</td><td className="whitespace-nowrap p-4 text-ink">{dmy(c.date)}</td>
@@ -645,7 +647,7 @@ function Complaints({ list, onAdd, toast }) {
 }
 
 function Dashboard({ user, requests, setRequests, complaints, setComplaints, toast, newReq, setNewReq, tab, setTab }) {
-  const due = PROPERTIES.flatMap((p) => p.assess).filter((a) => a.status === 'due').reduce((s, a) => s + a.amount, 0);
+  const due = user.props.flatMap((p) => p.assess).filter((a) => a.status === 'due').reduce((s, a) => s + a.amount, 0);
   const active = requests.filter((r) => !['ready', 'delivered'].includes(r.status));
   const missingReq = requests.find((r) => r.status === 'missing');
   const now = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -660,14 +662,14 @@ function Dashboard({ user, requests, setRequests, complaints, setComplaints, toa
     toast('أُعيد الطلب إلى المراجع — استؤنفت المهلة القانونية');
   };
   const submitNew = (p, plot) => {
-    const ref = `BT-2026-000${432 + requests.length}`;
+    const ref = `BT-2026-${String(440 + Math.floor(Math.random() * 500)).padStart(6, '0')}`;
     const d = new Date(); const due = new Date(d.getTime() + p.days * 864e5);
     const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
     setRequests((rs) => [{ ref, proc: p.name, plot, submitted: iso(d), due: iso(due), status: 'submitted', missing: [], history: [{ at: now(), text: officeOpen() ? 'تم تقديم الطلب إلكترونيًا' : 'تم تقديم الطلب إلكترونيًا (خارج الدوام — يُدرس أول يوم عمل)' }] }, ...rs]);
     setNewReq(null); setTab('reqs'); toast(`تم استلام طلبك برقم ${ref} — أُرسل الرقم برسالة نصية`);
   };
   const addComplaint = (c) => {
-    const ref = `CMP-2026-00${89 + complaints.length}`;
+    const ref = `CMP-2026-${String(90 + Math.floor(Math.random() * 400)).padStart(4, '0')}`;
     const d = new Date(); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     setComplaints((cs) => [{ ref, ...c, status: 'new', at: iso, updates: [] }, ...cs]);
     toast(`سُجّلت الشكوى ${ref} — الفرز خلال يوم عمل واحد`);
@@ -678,13 +680,13 @@ function Dashboard({ user, requests, setRequests, complaints, setComplaints, toa
     ['المستحق للدفع', lbp(due), due ? 'text-red' : 'text-leaf', LuWallet, 'props'],
     ['طلبات قيد المعالجة', String(active.length), 'text-ink', LuFileText, 'reqs'],
     ['نواقص مطلوبة', String(requests.reduce((s, r) => s + (r.status === 'missing' ? r.missing.filter((m) => !m.done).length : 0), 0)), missingReq ? 'text-red' : 'text-ink', LuTriangleAlert, 'reqs'],
-    ['إفادات صادرة', String(CERTIFICATES.length), 'text-ink', LuFileCheck, 'certs'],
+    ['إفادات صادرة', String(user.certs.length), 'text-ink', LuFileCheck, 'certs'],
   ];
   return (
     <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[14px] text-mute">حساب المواطن المكلّف · ملف <span dir="ltr">{user.file}</span></p>
+          <p className="text-[14px] text-mute">حساب المواطن المكلّف · رقم المكلّف <span dir="ltr" className="font-semibold text-ink">{user.no}</span></p>
           <h1 className="font-display text-[30px] font-bold leading-tight text-ink sm:text-[36px]">مرحبًا، {user.name}</h1>
           <div className="mt-2 flex flex-wrap gap-2"><Badge tone="leaf"><LuShieldCheck className="size-3.5" /> التحقق بخطوتين مفعّل ({user.mfa})</Badge><Badge>بيانات تجريبية</Badge></div>
         </div>
@@ -716,21 +718,59 @@ function Dashboard({ user, requests, setRequests, complaints, setComplaints, toa
         ))}
       </div>
       <div className="mt-6">
-        {tab === 'props' && <Ledger toast={toast} onRequest={setNewReq} />}
+        {tab === 'props' && <Ledger toast={toast} onRequest={setNewReq} props={user.props} />}
+        {tab === 'reqs' && !requests.length && <Empty text="لا طلبات بعد. ابدأ طلبًا جديدًا من الزر أعلاه." />}
         {tab === 'reqs' && <div className="grid gap-4">{requests.map((r) => <div id={r.ref} key={r.ref} className="scroll-mt-24"><RequestCard r={r} onUpload={upload} onResubmit={resubmit} /></div>)}</div>}
-        {tab === 'certs' && <Certificates toast={toast} />}
+        {tab === 'certs' && (user.certs.length ? <Certificates toast={toast} certs={user.certs} /> : <Empty text="لا إفادات صادرة بعد." />)}
         {tab === 'cmps' && <Complaints list={complaints} onAdd={addComplaint} toast={toast} />}
       </div>
-      {newReq && <NewRequest initial={newReq} onClose={() => setNewReq(null)} onSubmit={submitNew} toast={toast} />}
+      {newReq && <NewRequest initial={newReq} props={user.props} onClose={() => setNewReq(null)} onSubmit={submitNew} toast={toast} />}
     </main>
   );
 }
 
 /* ---------- login ---------- */
-function Login({ onClose, onDone }) {
-  const [step, setStep] = useState(1);
+const field = 'min-h-11 rounded-xl border border-line bg-card px-3 text-[16px] text-ink focus:border-olive focus:outline-none';
+const Err = ({ children }) => children ? <p role="alert" className="flex items-start gap-2 rounded-xl bg-redbg p-3 text-[14px] text-red"><LuCircleAlert className="mt-0.5 size-4 shrink-0" />{children}</p> : null;
+
+function Login({ accounts, setAccounts, onClose, onDone }) {
+  const [mode, setMode] = useState('login'); // login | activate | otp
+  const [no, setNo] = useState('');
+  const [pw, setPw] = useState('');
+  const [code, setCode] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [err, setErr] = useState('');
+  const [fails, setFails] = useState({});
+  const [acc, setAcc] = useState(null);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const refs = useRef([]);
+  const find = (n) => accounts.find((a) => a.no === n.replace(/\D/g, ''));
+  const toOtp = (a) => { setAcc(a); setErr(''); setMode('otp'); setTimeout(() => refs.current[0]?.focus(), 60); };
+
+  const login = (e) => {
+    e.preventDefault(); setErr('');
+    const a = find(no);
+    if (!/^\d{4,8}$/.test(no.trim())) return setErr('أدخل رقم المكلّف كما هو مدوّن على إشعار الرسوم البلدية (أرقام فقط).');
+    if (!a) return setErr('رقم المكلّف غير موجود في سجلات البلدية. تأكّد من الرقم أو راجع قلم البلدية.');
+    if ((fails[a.no] || 0) >= 5) return setErr('تم قفل الحساب مؤقتًا بعد 5 محاولات خاطئة. راجع قلم البلدية أو أعد المحاولة بعد 30 دقيقة.');
+    if (a.password === null) return setErr('activate');
+    if (pw !== a.password) {
+      const n = (fails[a.no] || 0) + 1; setFails({ ...fails, [a.no]: n });
+      return setErr(n >= 5 ? 'تم قفل الحساب مؤقتًا بعد 5 محاولات خاطئة.' : `كلمة المرور غير صحيحة. تبقّى ${5 - n} محاولات.`);
+    }
+    toOtp(a);
+  };
+  const activate = (e) => {
+    e.preventDefault(); setErr('');
+    const a = find(no);
+    if (!a) return setErr('رقم المكلّف غير موجود في سجلات البلدية.');
+    if (a.password !== null) return setErr('هذا الحساب مفعّل مسبقًا. سجّل الدخول بكلمة المرور، أو راجع البلدية لإعادة تعيينها.');
+    if (code.trim().toUpperCase() !== a.code) return setErr('رمز التفعيل غير صحيح. تجده على إشعار الرسوم البلدية أو تحصل عليه من قلم البلدية.');
+    if (pw.length < 8 || !/\d/.test(pw) || !/[^\d]/.test(pw)) return setErr('كلمة المرور 8 أحرف على الأقل وتجمع بين أحرف وأرقام.');
+    if (pw !== pw2) return setErr('كلمتا المرور غير متطابقتين.');
+    setAccounts((as) => as.map((x) => x.no === a.no ? { ...x, password: pw } : x));
+    toOtp({ ...a, password: pw });
+  };
   const setDigit = (i, v) => {
     const digits = v.replace(/\D/g, '');
     if (digits.length === 6) { setOtp(digits.split('')); refs.current[5]?.focus(); return; }
@@ -738,22 +778,58 @@ function Login({ onClose, onDone }) {
     setOtp((o) => { const n = [...o]; n[i] = d; return n; });
     if (d && i < 5) refs.current[i + 1]?.focus();
   };
+  const noField = (
+    <label className="grid gap-1 text-[14px] text-mute">رقم المكلّف لدى البلدية
+      <input value={no} onChange={(e) => setNo(e.target.value)} required inputMode="numeric" autoComplete="username" dir="ltr" placeholder="مثال: 10293" className={`${field} text-start tracking-wider`} />
+    </label>
+  );
+  const title = { login: 'دخول المواطن المكلّف', activate: 'تفعيل الحساب لأول مرة', otp: 'رمز التحقق' }[mode];
   return (
-    <Modal title={step === 1 ? 'دخول المواطن' : 'رمز التحقق'} onClose={onClose}>
-      {step === 1 ? (
-        <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setStep(2); setTimeout(() => refs.current[0]?.focus(), 50); }}>
-          <label className="grid gap-1 text-[14px] text-mute">اسم المستخدم أو رقم الهاتف
-            <input required autoComplete="username" className="min-h-11 rounded-xl border border-line bg-card px-3 text-[16px] text-ink" defaultValue="samer.ahmad" />
-          </label>
+    <Modal title={title} onClose={onClose}>
+      {mode === 'login' && (
+        <form className="grid gap-3" onSubmit={login} noValidate>
+          {noField}
           <label className="grid gap-1 text-[14px] text-mute">كلمة المرور
-            <input required type="password" autoComplete="current-password" className="min-h-11 rounded-xl border border-line bg-card px-3 text-[16px] text-ink" defaultValue="demo-pass" />
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" className={field} />
           </label>
+          {err === 'activate'
+            ? <div className="rounded-xl bg-goldbg p-3 text-[14px] text-goldink">هذا الحساب غير مفعّل بعد. <button type="button" className="font-bold underline" onClick={() => { setErr(''); setPw(''); setMode('activate'); }}>فعّله الآن برمز التفعيل</button></div>
+            : <Err>{err}</Err>}
           <Btn type="submit">متابعة</Btn>
-          <p className="text-[13px] text-mute">للتجربة: الحقول معبّأة مسبقًا، وأي 6 أرقام تصلح كرمز تحقق. حساب جديد؟ يُربط بسجلّك البلدي بعد التحقق من الهوية مرة واحدة.</p>
+          <button type="button" onClick={() => { setErr(''); setPw(''); setMode('activate'); }} className="min-h-10 text-[14px] font-semibold text-olive">أول مرة؟ فعّل حسابك برقم المكلّف</button>
+          <details className="rounded-xl bg-sage p-3 text-[13px] text-mute">
+            <summary className="cursor-pointer font-semibold text-ink">حسابات تجريبية</summary>
+            <table className="mt-2 w-full"><tbody>
+              {accounts.map((a) => (
+                <tr key={a.no} className="border-t border-line"><td className="py-1.5 font-semibold text-ink" dir="ltr">{a.no}</td><td className="py-1.5">{a.name}</td>
+                  <td className="py-1.5" dir="ltr">{a.password ?? `غير مفعّل · رمز ${a.code}`}</td></tr>
+              ))}
+            </tbody></table>
+            <p className="mt-2">رمز التحقق: أي 6 أرقام.</p>
+          </details>
         </form>
-      ) : (
-        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (otp.join('').length === 6) onDone(); }}>
-          <p className="text-[15px] text-ink">أرسلنا رمزًا من 6 أرقام إلى الرقم المنتهي بـ <span dir="ltr">4417</span>.</p>
+      )}
+      {mode === 'activate' && (
+        <form className="grid gap-3" onSubmit={activate} noValidate>
+          <p className="text-[14px] text-mute">تجد رقم المكلّف ورمز التفعيل على إشعار الرسوم البلدية، أو تحصل عليهما من قلم البلدية بعد إبراز الهوية.</p>
+          {noField}
+          <label className="grid gap-1 text-[14px] text-mute">رمز التفعيل
+            <input value={code} onChange={(e) => setCode(e.target.value)} dir="ltr" placeholder="XXX-0000" className={`${field} text-start uppercase tracking-wider`} />
+          </label>
+          <label className="grid gap-1 text-[14px] text-mute">كلمة مرور جديدة
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" className={field} />
+          </label>
+          <label className="grid gap-1 text-[14px] text-mute">تأكيد كلمة المرور
+            <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" className={field} />
+          </label>
+          <Err>{err}</Err>
+          <Btn type="submit"><LuShieldCheck className="size-4" /> فعّل الحساب</Btn>
+          <button type="button" onClick={() => { setErr(''); setMode('login'); }} className="min-h-10 text-[14px] text-olive">لديّ حساب مفعّل — تسجيل الدخول</button>
+        </form>
+      )}
+      {mode === 'otp' && acc && (
+        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (otp.join('').length === 6) onDone(acc); }}>
+          <p className="text-[15px] text-ink">{acc.name} — أرسلنا رمزًا من 6 أرقام إلى الهاتف المسجّل لدى البلدية والمنتهي بـ <span dir="ltr">{acc.phone}</span>.</p>
           <div className="flex justify-center gap-2" dir="ltr">
             {otp.map((d, i) => (
               <input key={i} ref={(el) => (refs.current[i] = el)} value={d} inputMode="numeric" aria-label={`الرقم ${i + 1}`} onChange={(e) => setDigit(i, e.target.value)}
@@ -762,7 +838,7 @@ function Login({ onClose, onDone }) {
             ))}
           </div>
           <Btn type="submit" disabled={otp.join('').length < 6}><LuShieldCheck className="size-4" /> تحقّق وادخل</Btn>
-          <button type="button" onClick={() => setStep(1)} className="text-[14px] text-olive">رجوع</button>
+          <button type="button" onClick={() => setMode('login')} className="text-[14px] text-olive">رجوع</button>
         </form>
       )}
     </Modal>
@@ -845,8 +921,9 @@ export default function App() {
   const [login, setLogin] = useState(false);
   const [chat, setChat] = useState(false);
   const [toasts, setToasts] = useState([]);
-  const [requests, setRequests] = useState(REQUESTS);
-  const [complaints, setComplaints] = useState(COMPLAINTS);
+  const [accounts, setAccounts] = useState(TAXPAYERS);
+  const [requests, setRequests] = useState([]);
+  const [complaints, setComplaints] = useState([]);
   const [newReq, setNewReq] = useState(null);
   const [tab, setTab] = useState('reqs');
   const [lawQ, setLawQ] = useState(undefined);
@@ -896,11 +973,12 @@ export default function App() {
         )}
       </div>
       <Assistant open={chat} setOpen={setChat} user={user} requests={requests} toast={toast} />
-      {login && <Login onClose={() => { setLogin(false); after.current = null; }} onDone={() => {
-        setUser(CITIZEN); setLogin(false); toast('أهلًا بك — تم التحقق بخطوتين');
+      {login && <Login accounts={accounts} setAccounts={setAccounts} onClose={() => { setLogin(false); after.current = null; }} onDone={(acc) => {
+        setUser(acc); setRequests(acc.requests); setComplaints(acc.complaints); setTab(acc.requests.some((r) => r.status === 'missing') ? 'reqs' : 'props');
+        setLogin(false); toast(`أهلًا ${acc.name} — تم التحقق بخطوتين`);
         if (after.current) { const f = after.current; after.current = null; setTimeout(f, 0); } else go('account');
       }} />}
-      <div className="pointer-events-none fixed inset-x-0 top-20 z-[60] grid justify-center gap-2 px-4" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 top-28 z-[60] grid justify-center gap-2 px-4" aria-live="polite">
         {toasts.map((t) => <div key={t.id} className="pointer-events-auto max-w-md rounded-xl bg-deep px-4 py-3 text-[15px] text-white shadow-xl">{t.t}</div>)}
       </div>
     </div>
