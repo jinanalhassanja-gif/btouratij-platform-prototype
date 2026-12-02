@@ -732,6 +732,8 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
   const [pw, setPw] = useState('');
   const [code, setCode] = useState('');
   const [pw2, setPw2] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [okMsg, setOkMsg] = useState('');
   const [err, setErr] = useState('');
   const [fails, setFails] = useState({});
   const [acc, setAcc] = useState(null);
@@ -741,7 +743,7 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
   const toOtp = (a) => { setAcc(a); setErr(''); setMode('otp'); setTimeout(() => refs.current[0]?.focus(), 60); };
 
   const login = (e) => {
-    e.preventDefault(); setErr('');
+    e.preventDefault(); setErr(''); setOkMsg('');
     const a = find(no);
     if (!/^\d{4,8}$/.test(no.trim())) return setErr('أدخل رقم المكلّف كما هو مدوّن على إشعار الرسوم البلدية (أرقام فقط).');
     if (!a) return setErr('رقم المكلّف غير موجود في سجلات البلدية. تأكّد من الرقم أو راجع قلم البلدية.');
@@ -764,6 +766,22 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
     setAccounts((as) => as.map((x) => x.no === a.no ? { ...x, password: pw } : x));
     toOtp({ ...a, password: pw });
   };
+  const change = (e) => {
+    e.preventDefault(); setErr('');
+    const a = find(no);
+    if (!a) return setErr('رقم المكلّف غير موجود في سجلات البلدية.');
+    if (a.password === null) return setErr('هذا الحساب غير مفعّل بعد. فعّله أولًا برمز التفعيل من البلدية.');
+    if ((fails[a.no] || 0) >= 5) return setErr('تم قفل الحساب مؤقتًا بعد 5 محاولات خاطئة. راجع قلم البلدية.');
+    if (pw !== a.password) {
+      const n = (fails[a.no] || 0) + 1; setFails({ ...fails, [a.no]: n });
+      return setErr(`كلمة المرور الحالية غير صحيحة. تبقّى ${Math.max(0, 5 - n)} محاولات.`);
+    }
+    if (newPw.length < 8 || !/\d/.test(newPw) || !/[^\d]/.test(newPw)) return setErr('كلمة المرور الجديدة 8 أحرف على الأقل وتجمع بين أحرف وأرقام.');
+    if (newPw === pw) return setErr('اختر كلمة مرور مختلفة عن الحالية.');
+    if (newPw !== pw2) return setErr('كلمتا المرور الجديدتان غير متطابقتين.');
+    setAccounts((as) => as.map((x) => x.no === a.no ? { ...x, password: newPw } : x));
+    setPw(''); setNewPw(''); setPw2(''); setOkMsg('تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.'); setMode('login');
+  };
   const setDigit = (i, v) => {
     const digits = v.replace(/\D/g, '');
     if (digits.length === 6) { setOtp(digits.split('')); refs.current[5]?.focus(); return; }
@@ -776,7 +794,7 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
       <input value={no} onChange={(e) => setNo(e.target.value)} required inputMode="numeric" autoComplete="username" dir="ltr" placeholder="اسم المستخدم" className={`${field} text-start tracking-wider`} />
     </label>
   );
-  const title = { login: 'دخول المواطن المكلّف', activate: 'تفعيل الحساب لأول مرة', otp: 'رمز التحقق' }[mode];
+  const title = { login: 'دخول المواطن المكلّف', activate: 'تفعيل الحساب لأول مرة', change: 'تغيير كلمة المرور', otp: 'رمز التحقق' }[mode];
   return (
     <Modal title={title} onClose={onClose}>
       {mode === 'login' && (
@@ -785,11 +803,12 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
           <label className="grid gap-1 text-[14px] text-mute">كلمة المرور
             <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" className={field} />
           </label>
+          {okMsg && !err && <p role="status" className="flex items-start gap-2 rounded-xl bg-leafbg p-3 text-[14px] text-leaf"><LuCheck className="mt-0.5 size-4 shrink-0" />{okMsg}</p>}
           {err === 'activate'
             ? <div className="rounded-xl bg-goldbg p-3 text-[14px] text-goldink">هذا الحساب غير مفعّل بعد. <button type="button" className="font-bold underline" onClick={() => { setErr(''); setPw(''); setMode('activate'); }}>فعّله الآن برمز التفعيل</button></div>
             : <Err>{err}</Err>}
           <Btn type="submit">متابعة</Btn>
-          <button type="button" onClick={() => { setErr(''); setPw(''); setMode('activate'); }} className="min-h-10 text-[14px] font-semibold text-olive">أول مرة؟ فعّل حسابك برقم المكلّف</button>
+          <button type="button" onClick={() => { setErr(''); setPw(''); setPw2(''); setNewPw(''); setMode('change'); }} className="min-h-10 text-[14px] font-semibold text-olive">تغيير كلمة المرور</button>
           <details className="rounded-xl bg-sage p-3 text-[13px] text-mute">
             <summary className="cursor-pointer font-semibold text-ink">حسابات تجريبية</summary>
             <table className="mt-2 w-full"><tbody>
@@ -800,6 +819,24 @@ function Login({ accounts, setAccounts, onClose, onDone }) {
             </tbody></table>
             <p className="mt-2">رمز التحقق: أي 6 أرقام.</p>
           </details>
+        </form>
+      )}
+      {mode === 'change' && (
+        <form className="grid gap-3" onSubmit={change} noValidate>
+          {noField}
+          <label className="grid gap-1 text-[14px] text-mute">كلمة المرور الحالية
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" className={field} />
+          </label>
+          <label className="grid gap-1 text-[14px] text-mute">كلمة المرور الجديدة
+            <input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" className={field} />
+          </label>
+          <label className="grid gap-1 text-[14px] text-mute">تأكيد كلمة المرور الجديدة
+            <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" className={field} />
+          </label>
+          <p className="text-[13px] text-mute">8 أحرف على الأقل تجمع بين أحرف وأرقام. نسيت كلمة المرور الحالية؟ راجع قلم البلدية للحصول على رمز تفعيل جديد.</p>
+          <Err>{err}</Err>
+          <Btn type="submit"><LuLock className="size-4" /> احفظ كلمة المرور الجديدة</Btn>
+          <button type="button" onClick={() => { setErr(''); setPw(''); setMode('login'); }} className="min-h-10 text-[14px] text-olive">رجوع إلى تسجيل الدخول</button>
         </form>
       )}
       {mode === 'activate' && (
