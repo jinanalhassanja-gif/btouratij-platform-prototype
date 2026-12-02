@@ -11,7 +11,7 @@ const tw = require(NM + '/tailwindcss/dist/lib.js');
 const js = await esbuild.build({
   entryPoints: ['src/main.jsx'], bundle: true, minify: true, write: false, format: 'iife',
   nodePaths: [NM], jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
-  target: 'es2020', legalComments: 'none',
+  target: 'es2020', legalComments: 'none', loader: { '.png': 'dataurl' },
 });
 const code = js.outputFiles[0].text;
 
@@ -35,6 +35,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بلدية بتوراتيج – المنصة الرقمية</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,${(await fs.readFile('src/logo.png')).toString('base64')}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@700&display=swap">

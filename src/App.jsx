@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import LOGO from './logo.png';
 import {
   LuSearch, LuFileText, LuScale, LuBuilding2, LuUser, LuBot, LuSend, LuX, LuUpload, LuCheck,
   LuCircleAlert, LuClock, LuPhone, LuMapPin, LuDownload, LuCopy, LuShieldCheck, LuMessageCircle,
@@ -67,16 +68,8 @@ function Modal({ title, onClose, children, wide }) {
 }
 
 /* ---------- emblem + hero picture ---------- */
-const Emblem = ({ className = 'size-11' }) => (
-  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-    <circle cx="24" cy="24" r="23" fill="var(--olive)" />
-    <circle cx="24" cy="24" r="19" fill="none" stroke="var(--onolive)" strokeOpacity=".5" strokeWidth="1" />
-    <path d="M24 37V15" stroke="var(--onolive)" strokeWidth="1.8" strokeLinecap="round" />
-    {[[-1, 18], [1, 21], [-1, 25], [1, 28], [-1, 32]].map(([s, y], i) => (
-      <ellipse key={i} cx={24 + s * 5} cy={y} rx="5" ry="2.2" fill="var(--onolive)" transform={`rotate(${s * -30} ${24 + s * 5} ${y})`} />
-    ))}
-    <circle cx="28.5" cy="23.5" r="1.8" fill="var(--gold)" /><circle cx="19.5" cy="30" r="1.8" fill="var(--gold)" />
-  </svg>
+const Emblem = ({ className = 'size-12' }) => (
+  <img src={LOGO} alt="شعار بلدية بتوراتيج" className={`${className} shrink-0 object-contain`} />
 );
 
 function Olive({ x, y, s = 1 }) {
@@ -145,7 +138,7 @@ function Header({ route, go, user, onLogin, onLogout, scrollTo }) {
     <header className="sticky top-0 z-40 border-b border-white/10 bg-deep text-white">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2.5 sm:px-6">
         <button onClick={() => go('home')} className="flex items-center gap-3 text-start">
-          <Emblem />
+          <Emblem className="size-14" />
           <span className="leading-tight">
             <span className="block font-display text-[17px] font-bold">بلدية بتوراتيج</span>
             <span className="hidden text-[13px] text-white/70 sm:block">قضاء الكورة · محافظة الشمال</span>
@@ -386,7 +379,7 @@ function Footer() {
   return (
     <footer className="bg-deep text-white/80">
       <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
-        <div className="flex items-start gap-3"><Emblem /><div><div className="font-display font-bold text-white">بلدية بتوراتيج</div><div className="text-[14px]">قضاء الكورة، محافظة الشمال، لبنان</div></div></div>
+        <div className="flex items-start gap-3"><Emblem className="size-20" /><div><div className="font-display font-bold text-white">بلدية بتوراتيج</div><div className="text-[14px]">قضاء الكورة، محافظة الشمال، لبنان</div></div></div>
         <div className="text-[14px]"><div className="font-semibold text-white">دوام القلم</div>الإثنين–الجمعة · المنصة والمساعد الذكي متاحان 24/7</div>
         <div className="text-[14px]"><div className="font-semibold text-white">حماية البيانات</div>تُعالج بياناتك وفق القانون 81/2018 ولا تُستخدم إلا لغرض المعاملة.</div>
       </div>
