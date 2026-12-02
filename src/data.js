@@ -59,7 +59,7 @@ export const INSTITUTIONS = [
   { id: 6, cat: 'جمعيات أهلية', name: 'نادي الشباب الرياضي', addr: 'الملعب البلدي', phone: '06-000-606', hours: 'يوميًا 16:00–21:00', services: ['أنشطة رياضية', 'تطوّع بيئي'] },
 ];
 
-const CITIZEN = { name: 'سامر الأحمد', phone: '4417', mfa: 'رمز SMS' };
+const CITIZEN = { name: 'جنان الحسن', phone: '4417', mfa: 'رمز SMS' };
 
 const PROPERTIES = [
   {
@@ -147,7 +147,7 @@ export const TAXPAYERS = [
     props: PROPERTIES, requests: REQUESTS, certs: CERTIFICATES, complaints: COMPLAINTS,
   },
   {
-    no: '10457', name: 'ريم خضر', phone: '0912', mfa: 'تطبيق مصادقة', password: 'Btj@10457', code: 'R4M-7730',
+    no: '10457', name: 'وداد الحسن', phone: '0912', mfa: 'تطبيق مصادقة', password: 'Btj@10457', code: 'R4M-7730',
     props: [
       {
         id: 3, plot: 2051, section: 2, type: 'سكني', area: 145, shares: 1200, via: 'إرث',
@@ -175,7 +175,7 @@ export const TAXPAYERS = [
     complaints: [],
   },
   {
-    no: '10881', name: 'محمود العلي', phone: '6620', mfa: 'رمز SMS', password: null, code: 'M8D-5146',
+    no: '10881', name: 'جهاد الحسن', phone: '6620', mfa: 'رمز SMS', password: null, code: 'M8D-5146',
     props: [
       {
         id: 4, plot: 1530, section: 3, type: 'تجاري (محل)', area: 60, shares: 2400, via: 'شراء',

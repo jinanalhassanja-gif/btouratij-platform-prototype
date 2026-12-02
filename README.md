@@ -16,9 +16,9 @@ Interactive Arabic-first (RTL) prototype for the Municipality of Btouratij (بل
 
 | Taxpayer no. (رقم المكلّف) | Name | Password |
 | --- | --- | --- |
-| 10293 | سامر الأحمد | `Btj@10293` |
-| 10457 | ريم خضر | `Btj@10457` |
-| 10881 | محمود العلي | not activated — activate with code `M8D-5146` |
+| 10293 | جنان الحسن | `Btj@10293` |
+| 10457 | وداد الحسن | `Btj@10457` |
+| 10881 | جهاد الحسن | not activated — activate with code `M8D-5146` |
 
 Any 6 digits work as the OTP. Five wrong passwords lock the account in the demo.
 
