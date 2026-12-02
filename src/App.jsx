@@ -670,7 +670,7 @@ function Dashboard({ user, requests, setRequests, complaints, setComplaints, toa
 
   const tabs = [['props', 'العقارات والرسوم', LuLandmark], ['reqs', 'طلباتي', LuFileText], ['certs', 'الإفادات السابقة', LuFileCheck], ['cmps', 'الشكاوى', LuMegaphone]];
   const tiles = [
-    ['المستحق للدفع', lbp(due), due ? 'text-red' : 'text-leaf', LuWallet, 'props'],
+    ['المستحق للدفع', due ? lbp(due) : 'لا يوجد مستحق للدفع', due ? 'text-red' : 'text-leaf', LuWallet, 'props'],
     ['طلبات قيد المعالجة', String(active.length), 'text-ink', LuFileText, 'reqs'],
     ['نواقص مطلوبة', String(requests.reduce((s, r) => s + (r.status === 'missing' ? r.missing.filter((m) => !m.done).length : 0), 0)), missingReq ? 'text-red' : 'text-ink', LuTriangleAlert, 'reqs'],
     ['إفادات صادرة', String(user.certs.length), 'text-ink', LuFileCheck, 'certs'],
