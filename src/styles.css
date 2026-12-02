@@ -1,0 +1,73 @@
+/*
+VOICE   civic, calm, trustworthy — a municipality you can reach at midnight
+IDEA    the Koura hillside: olive terraces around the town hall, seen from the road in
+PICTURE a panoramic of terraced olive hills, village houses and the municipal building under a flag
+COLOUR  deep olive band + white paper; sage surfaces; gold for highlights; Lebanese red only for alerts
+TYPE    Noto Kufi Arabic for titles, IBM Plex Sans Arabic for everything read
+LAYOUT  full-width olive hero with the panorama, quick actions overlapping it; sections in a 1240px column
+*/
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #0f150e);
+  --sage: light-dark(#eef2e7, #18221a);
+  --card: light-dark(#ffffff, #151d14);
+  --line: light-dark(#dbe2d1, #2b3829);
+  --ink: light-dark(#17210f, #e8eee2);
+  --mute: light-dark(#59644f, #a2ad98);
+  --olive: light-dark(#3a5a27, #a3cc7f);
+  --onolive: light-dark(#ffffff, #0f150e);
+  --olivefix: #3a5a27;
+  --deep: light-dark(#203318, #0b120a);
+  --deepink: #203318;
+  --gold: light-dark(#c98f10, #f0c04a);
+  --goldbg: light-dark(#fbf1d9, #33290e);
+  --goldink: light-dark(#7a5606, #f0c04a);
+  --red: light-dark(#c8102e, #ff6b7d);
+  --redbg: light-dark(#fdecef, #3a141a);
+  --leaf: light-dark(#2f7a2a, #8fd16a);
+  --leafbg: light-dark(#e6f3e0, #1b2f16);
+  --sky1: light-dark(#bcd6e6, #14233a);
+  --sky2: light-dark(#eef1e2, #2b3a3c);
+  --sun: light-dark(#f4c24a, #f1ecd6);
+  --hill1: light-dark(#7d9b5b, #33482a);
+  --hill2: light-dark(#5b7c3c, #263a1f);
+  --hill3: light-dark(#3f5f2a, #1a2a15);
+  --stone: light-dark(#efe6d2, #a59c88);
+  --stone2: light-dark(#d9ccb0, #847b69);
+  --win: light-dark(#5d6f7c, #f3c96a);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sage: var(--sage);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-olive: var(--olive);
+  --color-onolive: var(--onolive);
+  --color-olivefix: var(--olivefix);
+  --color-deep: var(--deep);
+  --color-deepink: var(--deepink);
+  --color-gold: var(--gold);
+  --color-goldbg: var(--goldbg);
+  --color-goldink: var(--goldink);
+  --color-red: var(--red);
+  --color-redbg: var(--redbg);
+  --color-leaf: var(--leaf);
+  --color-leafbg: var(--leafbg);
+  --font-sans: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+}
+
+@layer base {
+* { min-width: 0; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; font-size: 16px; line-height: 1.6; }
+  select { appearance: auto; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+}
