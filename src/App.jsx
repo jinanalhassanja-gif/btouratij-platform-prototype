@@ -235,7 +235,7 @@ function Procedures({ focus, onStart }) {
   return (
     <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
       <SectionHead id="procedures" icon={LuFiles} title="دليل المعاملات والطلبات" lead="لكل معاملة: المستندات المطلوبة، الرسم، المهلة القانونية، وخطوات التقديم." note="الرسوم والمهل في هذا النموذج تجريبية." />
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-1">{PROCEDURE_CATS.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}</div>
+      <div className="mb-5 flex gap-2 no-scrollbar overflow-x-auto overflow-y-hidden pb-1">{PROCEDURE_CATS.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}</div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ul className="grid content-start gap-2">
           {list.map((p) => (
@@ -340,7 +340,7 @@ function Directory({ toast }) {
   return (
     <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
       <SectionHead id="directory" icon={LuHeartHandshake} title="دليل المؤسسات الأهلية والخدماتية والصحية" lead="العناوين وأرقام الهاتف وساعات العمل والخدمات، مع شبكة إحالة تنسّق من خلالها البلدية حصولك على الخدمة." note="الأسماء والأرقام في هذا القسم أمثلة تجريبية." />
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-1">{INST_CATS.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}</div>
+      <div className="mb-5 flex gap-2 no-scrollbar overflow-x-auto overflow-y-hidden pb-1">{INST_CATS.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}</div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((i) => (
           <Card key={i.id} className="flex flex-col p-5">
@@ -704,7 +704,7 @@ function Dashboard({ user, requests, setRequests, complaints, setComplaints, toa
         ))}
       </div>
 
-      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
+      <div className="mt-8 flex gap-1 no-scrollbar overflow-x-auto overflow-y-hidden border-b border-line" role="tablist">
         {tabs.map(([id, t, I]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`-mb-px flex min-h-12 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-[15px] font-semibold ${tab === id ? 'border-olive text-olive' : 'border-transparent text-mute hover:text-ink'}`}><I className="size-4" />{t}</button>
@@ -931,7 +931,7 @@ function Assistant({ open, setOpen, user, requests, toast }) {
             {typing && <div className="flex justify-start"><div className="rounded-2xl bg-sage px-4 py-3 text-mute">يكتب…</div></div>}
             <div ref={end} />
           </div>
-          <div className="flex gap-2 overflow-x-auto px-4 pb-2">{sugg.map((s) => <button key={s} onClick={() => send(s)} className="min-h-9 shrink-0 whitespace-nowrap rounded-full border border-line px-3 text-[13px] text-ink hover:border-olive">{s}</button>)}</div>
+          <div className="flex gap-2 no-scrollbar overflow-x-auto overflow-y-hidden px-4 pb-2">{sugg.map((s) => <button key={s} onClick={() => send(s)} className="min-h-9 shrink-0 whitespace-nowrap rounded-full border border-line px-3 text-[13px] text-ink hover:border-olive">{s}</button>)}</div>
           <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2 border-t border-line p-3">
             <label htmlFor="bot-q" className="sr-only">سؤالك</label>
             <input id="bot-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب سؤالك بالعربية…" className="min-h-11 flex-1 rounded-xl border border-line bg-paper px-3 text-[16px] text-ink focus:border-olive focus:outline-none" />

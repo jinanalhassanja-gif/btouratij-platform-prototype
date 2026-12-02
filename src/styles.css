@@ -64,6 +64,12 @@ LAYOUT  full-width olive hero with the panorama, quick actions overlapping it; s
   --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", Tahoma, sans-serif;
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
 @layer base {
 * { min-width: 0; }
   html { scroll-padding-top: 80px; }
