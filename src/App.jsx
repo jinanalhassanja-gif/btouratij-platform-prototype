@@ -137,7 +137,7 @@ function Header({ route, go, user, onLogin, onLogout, scrollTo }) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-deep text-white">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-2.5 sm:px-6">
-        <button onClick={() => go('home')} className="flex items-center gap-3 text-start">
+        <button onClick={() => go('home')} aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" className="flex cursor-pointer items-center gap-3 rounded-xl text-start transition hover:opacity-90 focus-visible:outline-3 focus-visible:outline-gold">
           <Emblem className="size-14" />
           <span className="leading-tight">
             <span className="block font-display text-[17px] font-bold">بلدية بتوراتيج</span>
@@ -375,11 +375,11 @@ function Directory({ toast }) {
   );
 }
 
-function Footer() {
+function Footer({ onHome }) {
   return (
     <footer className="bg-deep text-white/80">
       <div className="mx-auto grid max-w-[1240px] gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
-        <div className="flex items-start gap-3"><Emblem className="size-20" /><div><div className="font-display font-bold text-white">بلدية بتوراتيج</div><div className="text-[14px]">قضاء الكورة، محافظة الشمال، لبنان</div></div></div>
+        <div className="flex items-start gap-3"><button onClick={onHome} aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" className="shrink-0 cursor-pointer rounded-xl transition hover:opacity-90"><Emblem className="size-20" /></button><div><div className="font-display font-bold text-white">بلدية بتوراتيج</div><div className="text-[14px]">قضاء الكورة، محافظة الشمال، لبنان</div></div></div>
         <div className="text-[14px]"><div className="font-semibold text-white">دوام القلم</div>الإثنين–الجمعة · المنصة والمساعد الذكي متاحان 24/7</div>
         <div className="text-[14px]"><div className="font-semibold text-white">حماية البيانات</div>تُعالج بياناتك وفق القانون 81/2018 ولا تُستخدم إلا لغرض المعاملة.</div>
       </div>
@@ -964,7 +964,12 @@ export default function App() {
     const h = () => setRoute(location.hash === '#account' ? 'account' : 'home');
     window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h);
   }, []);
-  const go = (r) => { try { location.hash = r === 'account' ? 'account' : 'home'; } catch {} setRoute(r); window.scrollTo({ top: 0 }); };
+  const go = (r) => {
+    try { location.hash = r === 'account' ? 'account' : 'home'; } catch {}
+    setRoute(r); setLogin(false); setNewReq(null);
+    const smooth = r === 'home' && route === 'home' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }), 0);
+  };
   const toast = (t) => { const id = Date.now() + Math.random(); setToasts((s) => [...s, { id, t }]); setTimeout(() => setToasts((s) => s.filter((x) => x.id !== id)), 4200); };
   const scrollTo = (id) => { if (route !== 'home') go('home'); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 60); };
   const needLogin = (fn) => { if (user) fn(); else { after.current = fn; setLogin(true); } };
@@ -995,7 +1000,7 @@ export default function App() {
             <Procedures focus={procFocus} onStart={(pid) => needLogin(() => { go('account'); setNewReq(pid); })} />
             <Laws query={lawQ} toast={toast} />
             <Directory toast={toast} />
-            <Footer />
+            <Footer onHome={() => go('home')} />
           </>
         ) : (
           <Dashboard user={user} requests={requests} setRequests={setRequests} complaints={complaints} setComplaints={setComplaints}

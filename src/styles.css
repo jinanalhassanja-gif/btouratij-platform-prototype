@@ -69,5 +69,6 @@ LAYOUT  full-width olive hero with the panorama, quick actions overlapping it; s
   html { scroll-padding-top: 80px; }
   body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; font-size: 16px; line-height: 1.6; }
   select { appearance: auto; }
+  button:not(:disabled), summary, label[for] { cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 }
